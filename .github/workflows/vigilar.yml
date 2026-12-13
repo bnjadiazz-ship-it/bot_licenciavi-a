@@ -1,0 +1,30 @@
+name: Vigilar horas licencia
+
+on:
+  schedule:
+    - cron: "35 14 * * *"
+  workflow_dispatch:
+    inputs:
+      modo_prueba:
+        description: "Prueba rápida (1 = una revisión y mensaje de prueba)"
+        default: "1"
+
+jobs:
+  vigilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - run: python bot_licencia.py
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RUT: ${{ secrets.RUT }}
+          TIPO_TRAMITE: "001"
+          MINUTOS: "75"
+          INTERVALO: "45"
+          MODO_PRUEBA: ${{ github.event.inputs.modo_prueba || '0' }}
